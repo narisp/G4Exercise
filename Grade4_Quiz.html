@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17372e">
+  <title>แบบฝึกหัดรวมวิชา ป.4</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18342c;
+      --muted: #4d6259;
+      --paper: #faf7ef;
+      --green: #17604b;
+      --pale: #e7f2ea;
+      --line: #d7e0d8;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.65 system-ui, "Leelawadee UI", Tahoma, sans-serif;
+    }
+    .shell { width: min(100% - 2rem, 46rem); margin-inline: auto; }
+    header { padding: 1.8rem 0 3.1rem; background: #17372e; color: var(--white); }
+    header p { margin: 0 0 .25rem; color: #c4e6d2; font-weight: 700; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.72rem, 5vw, 2.55rem); line-height: 1.3; }
+    h2 { font-size: clamp(1.25rem, 4.5vw, 1.65rem); line-height: 1.52; }
+    h3 { font-size: 1.07rem; }
+    main { position: relative; margin-top: -1.6rem; padding-bottom: 2rem; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 1.35rem;
+      padding: clamp(1rem, 4.3vw, 2rem);
+      box-shadow: 0 .8rem 2.1rem #18342c0d;
+    }
+    .instructions { margin-bottom: 1rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
+    summary { cursor: pointer; font-weight: 700; width: fit-content; }
+    .instructions p { margin-top: .4rem; color: var(--muted); }
+    .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .4rem; margin: .35rem 0 1.35rem; }
+    .steps span { height: .4rem; background: #e0e7e1; border-radius: 1rem; }
+    .steps .done { background: var(--green); }
+    .steps .current { outline: 2px solid var(--green); outline-offset: 2px; }
+    .progress-text { color: var(--muted); font-size: .92rem; font-weight: 700; }
+    .subject { color: var(--green); font-size: .93rem; margin-bottom: .35rem; font-weight: 700; }
+    .scenario, .hint, .feedback { border-radius: .85rem; padding: .75rem .9rem; margin-block: .8rem; }
+    .scenario { background: #f3f6f3; white-space: pre-line; }
+    .hint { background: #fbf2d9; color: #5d4614; }
+    fieldset { border: 0; margin: .9rem 0 0; padding: 0; min-width: 0; }
+    legend { font-weight: 700; padding: 0; margin-bottom: .4rem; }
+    .choices { display: grid; gap: .5rem; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      min-height: 3.15rem;
+      padding: .5rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      cursor: pointer;
+    }
+    .choice input { flex: 0 0 auto; width: 1.08rem; height: 1.08rem; margin: 0; accent-color: var(--green); }
+    .choice:has(input:checked), .choice:hover { background: #f2f7f3; border-color: #779b87; }
+    .choice:has(input:disabled) { cursor: default; }
+    .choice.correct { background: var(--pale); border-color: #568e68; }
+    .choice.incorrect { background: #fff0ec; border-color: #be7264; }
+    .feedback { background: var(--pale); color: #214b35; }
+    .feedback.incorrect { background: #fff0ec; color: #772d22; }
+    .feedback p + p { margin-top: .3rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.05rem; }
+    button {
+      border: 0;
+      border-radius: .7rem;
+      padding: .65rem 1.25rem;
+      min-height: 2.85rem;
+      font: inherit;
+      font-weight: 700;
+      color: var(--white);
+      background: var(--green);
+      cursor: pointer;
+    }
+    button:hover { background: #114b3b; }
+    .secondary { color: var(--green); background: var(--pale); }
+    .secondary:hover { background: #d8eade; }
+    button:disabled { background: #e2e8e3; color: #51665a; cursor: default; }
+    :focus-visible { outline: .18rem solid #a04810; outline-offset: .18rem; }
+    [hidden] { display: none !important; }
+    .total { font-size: 2.4rem; line-height: 1.3; font-weight: 800; color: var(--green); margin-block: .5rem; }
+    .review { list-style: none; margin: 1rem 0 0; padding: 0; }
+    .review li { padding: .65rem 0; border-top: 1px solid var(--line); }
+    .review p { margin-top: .2rem; }
+    .review .missed { color: #8a352b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <p>ประถมศึกษาปีที่ 4</p>
+      <h1>แบบฝึกหัดรวมวิชา</h1>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="card">
+      <details class="instructions" id="instructions" open>
+        <summary>วิธีทำแบบฝึกหัด</summary>
+        <p>อ่านโจทย์และคำใบ้ เลือก 1 จาก 4 ตัวเลือก แล้วกด “ส่งคำตอบ” เพื่อดูเฉลยและเหตุผล จากนั้นกด “ข้อถัดไป” กด “ย้อนกลับ” เพื่อทบทวนคำตอบและเฉลยข้อก่อนหน้า ข้อละ 1 คะแนน ทำครบ 10 ข้อแล้วจะเห็นคะแนนรวม</p>
+      </details>
+      <noscript><p>แบบฝึกหัดนี้ต้องเปิดใช้งาน JavaScript ในเบราว์เซอร์</p></noscript>
+
+      <section id="quiz" aria-labelledby="question" hidden>
+        <p class="progress-text" id="progress"></p>
+        <div class="steps" id="steps" aria-hidden="true"></div>
+        <p class="subject" id="subject"></p>
+        <h2 id="question" tabindex="-1"></h2>
+        <p id="scenario" class="scenario"></p>
+        <p id="hint" class="hint"></p>
+        <form id="answer-form">
+          <fieldset id="answer-group">
+            <legend>เลือกคำตอบ</legend>
+            <div id="choices" class="choices"></div>
+          </fieldset>
+          <div id="feedback" class="feedback" tabindex="-1" hidden></div>
+          <div class="actions">
+            <button id="previous-question" class="secondary" type="button" hidden>ย้อนกลับ</button>
+            <button id="submit-answer" type="submit" disabled>ส่งคำตอบ</button>
+            <button id="next-question" type="button" hidden>ข้อถัดไป</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="results" aria-labelledby="results-title" hidden>
+        <h2 id="results-title" tabindex="-1">สรุปคะแนน</h2>
+        <p class="total" id="score"></p>
+        <p id="score-detail"></p>
+        <ol class="review" id="review" aria-label="ผลรายข้อ"></ol>
+        <div class="actions">
+          <button id="review-questions" class="secondary" type="button">ย้อนกลับไปทบทวน</button>
+          <button id="restart" type="button">ทำใหม่อีกครั้ง</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    "use strict";
+
+    const questions = [
+      {
+        subject: "ภาษาไทย · สังคมศึกษาและประวัติศาสตร์",
+        question: "ข้อความสรุปข้อใดเรียงเหตุการณ์จากอดีตมาปัจจุบันได้ถูกต้อง?",
+        scenario: "ป้าสายเล่าว่า “สมัยยายเด็ก ๆ คนในชุมชนพายเรือไปตลาด ต่อมามีการสร้างสะพาน ปัจจุบันคนในชุมชนเดินข้ามสะพานไปตลาดได้”",
+        hint: "สังเกตคำบอกเวลาในเรื่อง แล้วเรียงว่าอะไรเกิดก่อนและหลัง",
+        options: [
+          "สร้างสะพาน → พายเรือไปตลาด → เดินข้ามสะพานไปตลาด",
+          "พายเรือไปตลาด → สร้างสะพาน → เดินข้ามสะพานไปตลาด",
+          "เดินข้ามสะพานไปตลาด → สร้างสะพาน → พายเรือไปตลาด",
+          "พายเรือไปตลาด → เดินข้ามสะพานไปตลาด → สร้างสะพาน"
+        ],
+        correct: 1,
+        explanation: "“สมัยยายเด็ก ๆ” บอกเหตุการณ์แรก คือพายเรือไปตลาด “ต่อมา” คือการสร้างสะพาน และ “ปัจจุบัน” คือการเดินข้ามสะพานไปตลาด"
+      },
+      {
+        subject: "คณิตศาสตร์ · การงานอาชีพ",
+        question: "ควรซื้อวัสดุเพิ่มอย่างไรให้ครบและเหลือเงินมากที่สุด?",
+        scenario: "กลุ่มของต้นจะทำที่คั่นหนังสือ 12 ชิ้น ชิ้นละ 1 แผ่น ตอนนี้มีกระดาษแล้ว 4 แผ่น ร้านขายกระดาษแผ่นละ 4 บาท หรือชุดละ 5 แผ่น ราคา 15 บาท กลุ่มมีงบ 35 บาท",
+        hint: "หาจำนวนแผ่นที่ยังขาดก่อน แล้วเทียบทั้งจำนวนแผ่นที่ได้และเงินที่ต้องจ่าย",
+        options: [
+          "ซื้อกระดาษ 1 ชุดกับอีก 2 แผ่น",
+          "ซื้อกระดาษแยก 8 แผ่น",
+          "ซื้อกระดาษ 2 ชุด",
+          "ซื้อกระดาษ 1 ชุดกับอีก 3 แผ่น"
+        ],
+        correct: 3,
+        explanation: "ต้องซื้อเพิ่ม 12 − 4 = 8 แผ่น ซื้อ 1 ชุดกับอีก 3 แผ่น จ่าย 15 + (3 × 4) = 27 บาท เหลือ 8 บาท และจ่ายน้อยที่สุดในบรรดาตัวเลือกที่ได้กระดาษครบ"
+      },
+      {
+        subject: "วิทยาศาสตร์และเทคโนโลยี",
+        question: "ควรทำตารางในคอมพิวเตอร์แบบใด เพื่อเปรียบเทียบความสูงของต้นถั่วที่ได้รับแสงต่างกันในแต่ละวัน?",
+        scenario: "พลอยปลูกต้นถั่วชนิดเดียวกัน 2 ต้น ใช้ดินและน้ำเท่ากัน ต้นที่ 1 วางไว้ริมหน้าต่าง ต้นที่ 2 วางไว้ในที่ร่ม พลอยวัดความสูงของทั้งสองต้นทุกวันเป็นเวลา 5 วัน",
+        hint: "ลองคิดว่าถ้าจะเปรียบเทียบต้นถั่วทั้งสองในวันที่ 3 ต้องมีข้อมูลอะไรบ้าง",
+        options: [
+          "ทำแถวแยกตามวัน และทำคอลัมน์ความสูงแยกสำหรับต้นที่ 1 และต้นที่ 2",
+          "ทำแถวแยกตามวัน และบันทึกเฉพาะความสูงของต้นที่ 1",
+          "ทำแถวแยกตามวัน และบันทึกผลรวมความสูงของสองต้นไว้ในคอลัมน์เดียว",
+          "ทำคอลัมน์ความสูงแยกสำหรับทั้งสองต้น และบันทึกเฉพาะวันสุดท้าย"
+        ],
+        correct: 0,
+        explanation: "แต่ละแถวจะแสดงข้อมูลของวันเดียวกัน และคอลัมน์แยกกันทำให้เห็นความสูงของต้นที่ได้รับแสงต่างกันทีละต้น จึงเปรียบเทียบได้ครบทั้ง 5 วัน"
+      },
+      {
+        subject: "ภาษาอังกฤษ · สุขศึกษาและพลศึกษา",
+        question: "ถ้าทำตามป้ายที่สนามกีฬา มะลิควรทำอะไรตามลำดับ?",
+        scenario: "ป้ายเขียนว่า “Warm up before you run. Drink water after you run.”",
+        hint: "ดูคำว่า before (ก่อน) และ after (หลัง) ว่าบอกให้ทำอะไรเมื่อเทียบกับการวิ่ง",
+        options: [
+          "วิ่ง → อบอุ่นร่างกาย → ดื่มน้ำ",
+          "อบอุ่นร่างกาย → ดื่มน้ำ → วิ่ง",
+          "อบอุ่นร่างกาย → วิ่ง → ดื่มน้ำ",
+          "ดื่มน้ำ → วิ่ง → อบอุ่นร่างกาย"
+        ],
+        correct: 2,
+        explanation: "Warm up before you run หมายถึงให้อบอุ่นร่างกายก่อนวิ่ง ส่วน Drink water after you run หมายถึงให้ดื่มน้ำหลังวิ่ง"
+      },
+      {
+        subject: "ศิลปะ",
+        question: "รูปที่ 7 และ 8 ควรเป็นรูปอะไรเพื่อให้ลวดลายต่อเนื่อง?",
+        scenario: "แพรวออกแบบลายขอบภาพเป็นจังหวะซ้ำ รูปที่ 1–6 เรียงดังนี้\nวงกลม → สามเหลี่ยม → สามเหลี่ยม → วงกลม → สามเหลี่ยม → สามเหลี่ยม",
+        hint: "ลองแบ่งรูปที่เห็นเป็นกลุ่มละ 3 รูป แล้วดูว่าแต่ละกลุ่มเรียงเหมือนกันหรือไม่",
+        options: [
+          "วงกลม → วงกลม",
+          "วงกลม → สามเหลี่ยม",
+          "สามเหลี่ยม → วงกลม",
+          "สามเหลี่ยม → สามเหลี่ยม"
+        ],
+        correct: 1,
+        explanation: "ลวดลายซ้ำทุก 3 รูป คือ วงกลม → สามเหลี่ยม → สามเหลี่ยม รูปที่ 7 จึงเริ่มด้วยวงกลม และรูปที่ 8 เป็นสามเหลี่ยม"
+      },
+      {
+        subject: "คณิตศาสตร์",
+        question: "ถ้าแบ่งริบบิ้นให้เพื่อนทั้ง 3 คน คนละเท่า ๆ กัน แต่ละคนจะได้กี่เมตร?",
+        scenario: "ครูมีริบบิ้นยาว 4 เมตร ตัดไว้ตกแต่งห้อง 1 เมตร 60 เซนติเมตร แล้วนำส่วนที่เหลือมาแบ่ง",
+        hint: "แปลงความยาวทั้งหมดเป็นเซนติเมตรก่อน โดย 1 เมตร เท่ากับ 100 เซนติเมตร",
+        options: [
+          "0.60 เมตร",
+          "0.70 เมตร",
+          "1.20 เมตร",
+          "0.80 เมตร"
+        ],
+        correct: 3,
+        explanation: "ริบบิ้นยาว 400 เซนติเมตร ใช้ไป 160 เซนติเมตร เหลือ 240 เซนติเมตร แบ่ง 3 คนได้คนละ 80 เซนติเมตร หรือ 0.80 เมตร"
+      },
+      {
+        subject: "ภาษาไทย · สังคมศึกษา",
+        question: "ข้อความใดสรุปทั้งหน้าที่ของแต่ละกลุ่มและเหตุผลที่ต้องร่วมมือกัน?",
+        scenario: "หลังงานกีฬาสี ห้อง ป.4 ช่วยกันเก็บสนาม กลุ่มของบัวเก็บขวดพลาสติกเพื่อส่งรีไซเคิล กลุ่มของเมฆเก็บเศษอาหารไปใส่ถังขยะเปียก เมื่อทุกกลุ่มทำหน้าที่ของตน สนามก็กลับมาสะอาดและพร้อมใช้",
+        hint: "มองหาข้อความที่บอกว่าแต่ละกลุ่มทำอะไร และการแบ่งงานช่วยส่วนรวมอย่างไร",
+        options: [
+          "กลุ่มของบัวแยกขวด กลุ่มของเมฆเก็บเศษอาหาร ทั้งสองกลุ่มช่วยให้สนามพร้อมใช้อีกครั้ง",
+          "กลุ่มของบัวเก็บเศษอาหาร กลุ่มของเมฆแยกขวด ทั้งสองกลุ่มช่วยให้สนามพร้อมใช้อีกครั้ง",
+          "ทั้งสองกลุ่มเก็บเฉพาะขวดพลาสติกเพื่อส่งรีไซเคิล",
+          "กลุ่มของเมฆดูแลสนามทั้งหมด ส่วนกลุ่มของบัวจัดงานกีฬาสี"
+        ],
+        correct: 0,
+        explanation: "กลุ่มบัวดูแลขวดพลาสติก ส่วนกลุ่มเมฆดูแลเศษอาหาร เมื่อทุกคนรับผิดชอบงานของตน พื้นที่ส่วนรวมจึงสะอาดและพร้อมใช้"
+      },
+      {
+        subject: "วิทยาศาสตร์",
+        question: "วัสดุใดเหมาะที่สุดสำหรับปิดด้านหน้ากล่อง?",
+        scenario: "นนท์ทำกล่องจัดแสดงงานศิลปะ เขาต้องการใช้วัสดุแผ่นหนึ่งปิดด้านหน้าและให้เพื่อนเห็นภาพในกล่องได้ชัด",
+        hint: "ลองคิดว่าแสงผ่านวัสดุชนิดใดได้ดี และยังมองเห็นรายละเอียดของภาพผ่านวัสดุนั้นได้",
+        options: [
+          "กระดาษแข็งทึบ",
+          "แผ่นอะคริลิกใส",
+          "กระจกฝ้า",
+          "แผ่นไม้บาง"
+        ],
+        correct: 1,
+        explanation: "แผ่นอะคริลิกใสเป็นวัสดุโปร่งใส แสงผ่านได้และมองเห็นรายละเอียดของภาพ ส่วนกระจกฝ้าให้แสงผ่านได้บางส่วน แต่มองภาพไม่ชัด"
+      },
+      {
+        subject: "ภาษาอังกฤษ · ศิลปะ",
+        question: "ถ้าทำตามคำสั่งภาษาอังกฤษ ผลงานควรออกมาเป็นแบบใด?",
+        scenario: "ครูให้ทำโปสเตอร์ตามคำสั่ง “Draw a blue circle above a yellow square.”",
+        hint: "Circle คือวงกลม Square คือสี่เหลี่ยมจัตุรัส และ Above บอกว่ารูปแรกอยู่ด้านบน",
+        options: [
+          "วงกลมสีเหลืองอยู่เหนือสี่เหลี่ยมจัตุรัสสีฟ้า",
+          "สี่เหลี่ยมจัตุรัสสีเหลืองอยู่เหนือวงกลมสีฟ้า",
+          "วงกลมสีฟ้าอยู่เหนือสี่เหลี่ยมจัตุรัสสีเหลือง",
+          "วงกลมสีฟ้าอยู่ข้างสี่เหลี่ยมจัตุรัสสีเหลือง"
+        ],
+        correct: 2,
+        explanation: "A blue circle คือวงกลมสีฟ้า และ a yellow square คือสี่เหลี่ยมจัตุรัสสีเหลือง คำว่า above กำหนดให้วงกลมอยู่ด้านบนของสี่เหลี่ยม"
+      },
+      {
+        subject: "สุขศึกษา · การงานอาชีพ",
+        question: "ลำดับใดช่วยให้เตรียมผลไม้พร้อมเสิร์ฟได้อย่างสะอาด?",
+        scenario: "ฟ้าเพิ่งกลับจากเล่นที่สนามและจะจัดผลไม้ใส่จานให้ครอบครัว ผลไม้เป็นแอปเปิลที่รับประทานพร้อมเปลือก",
+        hint: "คิดว่าสิ่งใดจะสัมผัสอาหารก่อน โดยนึกถึงทั้งมือ ผลไม้ และจาน",
+        options: [
+          "ล้างมือด้วยสบู่ → ล้างแอปเปิลด้วยน้ำสะอาด → จัดใส่จานสะอาด",
+          "จัดใส่จาน → ล้างมือด้วยสบู่ → ยกจานไปเสิร์ฟ",
+          "ล้างแอปเปิล → จัดใส่จาน → ล้างมือด้วยสบู่",
+          "ล้างมือด้วยสบู่ → จัดแอปเปิลใส่จานทันที → ยกจานไปเสิร์ฟ"
+        ],
+        correct: 0,
+        explanation: "ล้างมือก่อนจับอาหาร ล้างแอปเปิลด้วยน้ำสะอาดก่อนเสิร์ฟ และใช้จานสะอาดเพื่อช่วยลดสิ่งสกปรกที่อาจติดไปกับอาหาร"
+      }
+    ];
+
+    const letters = ["ก", "ข", "ค", "ง"];
+    const get = (id) => document.getElementById(id);
+    const quiz = get("quiz");
+    const results = get("results");
+    const form = get("answer-form");
+    const choices = get("choices");
+    const feedback = get("feedback");
+    const submit = get("submit-answer");
+    const next = get("next-question");
+    const previous = get("previous-question");
+    const steps = get("steps");
+    const answers = [];
+    const selections = [];
+    let index = 0;
+
+    function renderQuestion(moveFocus = true) {
+      const item = questions[index];
+      get("progress").textContent = `ข้อ ${index + 1} จาก ${questions.length}`;
+      Array.from(steps.children).forEach((step, number) => {
+        step.classList.toggle("done", number < answers.length);
+        step.classList.toggle("current", number === index);
+      });
+      get("subject").textContent = item.subject;
+      get("question").textContent = item.question;
+      get("scenario").textContent = item.scenario;
+      get("hint").textContent = "คำใบ้ · " + item.hint;
+
+      choices.replaceChildren();
+      item.options.forEach((option, number) => {
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        const caption = document.createElement("span");
+        label.className = "choice";
+        radio.type = "radio";
+        radio.name = "answer";
+        radio.value = number;
+        radio.autocomplete = "off";
+        radio.checked = selections[index] === number;
+        caption.textContent = `${letters[number]}. ${option}`;
+        label.append(radio, caption);
+        choices.append(label);
+      });
+
+      const answered = index < answers.length;
+      get("answer-group").disabled = answered;
+      previous.hidden = index === 0;
+      feedback.hidden = !answered;
+      submit.hidden = answered;
+      submit.disabled = selections[index] === undefined;
+      next.hidden = !answered;
+      next.textContent = index === questions.length - 1 ? "ดูสรุปคะแนน" : "ข้อถัดไป";
+      if (answered) renderFeedback(item, answers[index]);
+      if (moveFocus) get("question").focus();
+    }
+
+    function renderResults() {
+      const score = questions.filter((item, number) => answers[number] === item.correct).length;
+      get("score").textContent = `${score} / ${questions.length} คะแนน`;
+      get("score-detail").textContent = `ตอบถูก ${score} ข้อ · ตอบผิด ${questions.length - score} ข้อ`;
+      const review = get("review");
+      review.replaceChildren();
+
+      questions.forEach((item, number) => {
+        const entry = document.createElement("li");
+        const title = document.createElement("strong");
+        const detail = document.createElement("p");
+        const correct = answers[number] === item.correct;
+        title.textContent = `ข้อ ${number + 1} · ${item.subject} · ${correct ? "ถูก" : "ผิด"}`;
+        if (!correct) title.className = "missed";
+        detail.textContent = correct
+          ? `คำตอบของคุณ ${letters[answers[number]]}. ${item.options[answers[number]]}`
+          : `คุณตอบ ${letters[answers[number]]}. ${item.options[answers[number]]} / เฉลย ${letters[item.correct]}. ${item.options[item.correct]}`;
+        entry.append(title, detail);
+        review.append(entry);
+      });
+
+      quiz.hidden = true;
+      get("instructions").hidden = true;
+      results.hidden = false;
+      get("results-title").focus();
+    }
+
+    function renderFeedback(item, answer) {
+      const correct = answer === item.correct;
+      choices.children[item.correct].classList.add("correct");
+      if (!correct) choices.children[answer].classList.add("incorrect");
+
+      const title = document.createElement("h3");
+      title.textContent = correct ? "ตอบถูก!" : "ข้อนี้ยังตอบไม่ถูก";
+      const solution = document.createElement("p");
+      solution.textContent = `เฉลย ${letters[item.correct]}. ${item.options[item.correct]}`;
+      const explanation = document.createElement("p");
+      explanation.textContent = item.explanation;
+      feedback.replaceChildren(title, solution, explanation);
+      feedback.classList.toggle("incorrect", !correct);
+    }
+
+    form.addEventListener("change", (event) => {
+      if (event.target.name !== "answer" || index < answers.length) return;
+      selections[index] = Number(event.target.value);
+      submit.disabled = false;
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answer = selections[index];
+      if (answer === undefined || answers.length !== index) return;
+
+      answers.push(answer);
+      renderQuestion(false);
+      feedback.focus();
+    });
+
+    previous.addEventListener("click", () => {
+      if (index === 0) return;
+      index -= 1;
+      renderQuestion();
+    });
+
+    next.addEventListener("click", () => {
+      if (quiz.hidden || index >= answers.length) return;
+      if (index === questions.length - 1) {
+        renderResults();
+      } else {
+        index += 1;
+        renderQuestion();
+      }
+    });
+
+    get("review-questions").addEventListener("click", () => {
+      results.hidden = true;
+      get("instructions").hidden = false;
+      quiz.hidden = false;
+      renderQuestion();
+    });
+
+    get("restart").addEventListener("click", () => {
+      answers.length = 0;
+      selections.length = 0;
+      index = 0;
+      results.hidden = true;
+      get("instructions").hidden = false;
+      quiz.hidden = false;
+      renderQuestion();
+    });
+
+    questions.forEach(() => steps.append(document.createElement("span")));
+    renderQuestion(false);
+    quiz.hidden = false;
+  </script>
+</body>
+</html>
